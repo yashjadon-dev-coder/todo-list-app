@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My To-Do List</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+  body { background: #ECFDF5; min-height: 100vh; padding: 24px 14px; color: #134E4A; }
+  .app { max-width: 520px; margin: 0 auto; background: #fff; border-radius: 18px; padding: 26px 22px; box-shadow: 0 14px 36px rgba(19,78,74,.14); }
+  h1 { text-align: center; color: #0F766E; margin-bottom: 4px; }
+  .sub { text-align: center; opacity: .8; margin-bottom: 18px; font-size: 14px; }
+  .addrow { display: flex; gap: 8px; margin-bottom: 14px; }
+  input { flex: 1; padding: 12px; border: 2px solid #99F6E4; border-radius: 10px; font-size: 15px; }
+  button { border: none; cursor: pointer; border-radius: 10px; font-weight: bold; }
+  .add { background: #0F766E; color: #fff; padding: 0 18px; }
+  .filters { display: flex; gap: 8px; margin-bottom: 14px; }
+  .filters button { flex: 1; padding: 9px; background: #CCFBF1; color: #134E4A; }
+  .filters button.active { background: #0F766E; color: #fff; }
+  li { list-style: none; display: flex; align-items: center; gap: 10px; padding: 12px 10px; border-bottom: 1px solid #E5E7EB; }
+  li span { flex: 1; font-size: 15px; }
+  li.done span { text-decoration: line-through; opacity: .55; }
+  .del { background: #FEE2E2; color: #B91C1C; padding: 7px 11px; }
+  .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-size: 14px; }
+  .clear { background: #134E4A; color: #fff; padding: 9px 13px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>My To-Do List</h1>
+  <p class="sub">Roz ke kaam likho, pura karo, tick lagao</p>
+  <div class="addrow">
+    <input id="taskInput" type="text" placeholder="Naya kaam likho... jaise: HTML practice">
+    <button class="add" onclick="addTask()">Add</button>
+  </div>
+  <div class="filters">
+    <button id="f-all" class="active" onclick="setFilter('all')">Sab</button>
+    <button id="f-active" onclick="setFilter('active')">Baki</button>
+    <button id="f-done" onclick="setFilter('done')">Ho Gaya</button>
+  </div>
+  <ul id="list"></ul>
+  <div class="foot">
+    <span id="count"></span>
+    <button class="clear" onclick="clearDone()">Ho gaye wale hatao</button>
+  </div>
+</div>
+<script>
+  // Tasks browser ki memory (localStorage) me save hote hain
+  let tasks = JSON.parse(localStorage.getItem("myTasks") || "[]");
+  let filter = "all";
+
+  function save() { localStorage.setItem("myTasks", JSON.stringify(tasks)); }
+
+  function addTask() {
+    const input = document.getElementById("taskInput");
+    const text = input.value.trim();
+    if (text === "") { alert("Pehle kaam likho!"); return; }
+    tasks.push({ text: text, done: false });
+    input.value = "";
+    save(); show();
+  }
+
+  function toggleTask(i) { tasks[i].done = !tasks[i].done; save(); show(); }
+  function deleteTask(i) { tasks.splice(i, 1); save(); show(); }
+  function clearDone() { tasks = tasks.filter(t => !t.done); save(); show(); }
+
+  function setFilter(f) {
+    filter = f;
+    document.querySelectorAll(".filters button").forEach(b => b.classList.remove("active"));
+    document.getElementById("f-" + f).classList.add("active");
+    show();
+  }
+
+  function show() {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+    tasks.forEach((t, i) => {
+      if (filter === "active" && t.done) return;
+      if (filter === "done" && !t.done) return;
+      const li = document.createElement("li");
+      if (t.done) li.className = "done";
+      li.innerHTML = `<input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${i})">
+                      <span>${t.text}</span>
+                      <button class="del" onclick="deleteTask(${i})">Hatao</button>`;
+      list.appendChild(li);
+    });
+    const baki = tasks.filter(t => !t.done).length;
+    document.getElementById("count").textContent = baki + " kaam baki hain";
+  }
+  // Enter dabane par bhi task add ho
+  document.getElementById("taskInput").addEventListener("keydown", e => { if (e.key === "Enter") addTask(); });
+  show();
+</script>
+</body>
+</html>
